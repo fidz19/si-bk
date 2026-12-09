@@ -81,3 +81,13 @@ from (
     ('KEGIATAN PESERTA DIDIK', 'LOMBA', 'Kesempatan untuk mengembangkan potensi', 'Pasang poster lomba, bidang yang dilombakan, batas pendaftaran, persyaratan, dan kontak panitia setelah informasi resmi tersedia.', 'Informasi Lomba', '', '', 3)
 ) as i(tag, title, subtitle, description, cta_label, cta_url, poster_url, sort_order)
 where not exists (select 1 from public.sibk_infos limit 1);
+
+-- 7. Tabel Pengaturan SIBK (contoh: nomor WhatsApp tujuan konseling)
+create table if not exists public.sibk_settings (
+  key text primary key,
+  value text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.sibk_settings enable row level security;
+revoke all on public.sibk_settings from anon, authenticated;
+grant all on public.sibk_settings to service_role;

@@ -34,7 +34,7 @@ type InfoItem = {
   sort_order: number;
 };
 
-type AdminTab = "kiriman" | "video" | "informasi";
+type AdminTab = "kiriman" | "video" | "informasi" | "pengaturan";
 
 const EMPTY_VIDEO = {
   id: "",
@@ -68,6 +68,7 @@ export default function Admin() {
 
   const [videoForm, setVideoForm] = useState(EMPTY_VIDEO);
   const [infoForm, setInfoForm] = useState(EMPTY_INFO);
+  const [waNumber, setWaNumber] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -80,7 +81,7 @@ export default function Admin() {
     setError("");
     const headers = { Authorization: `Bearer ${activeToken}` };
 
-    const [subRes, vidRes, infoRes] = await Promise.all([
+    const [subRes, vidRes, infoRes, setRes] = await Promise.all([
       fetch("/api/admin/submissions", { headers, cache: "no-store" }).catch(
         () => null
       ),
@@ -88,6 +89,9 @@ export default function Admin() {
         () => null
       ),
       fetch("/api/admin/infos", { headers, cache: "no-store" }).catch(
+        () => null
+      ),
+      fetch("/api/admin/settings", { headers, cache: "no-store" }).catch(
         () => null
       ),
     ]);
@@ -105,6 +109,10 @@ export default function Admin() {
     }
     if (infoRes && infoRes.ok) {
       setInfos(await infoRes.json());
+    }
+    if (setRes && setRes.ok) {
+      const s = await setRes.json();
+      setWaNumber(typeof s?.bk_whatsapp === "string" ? s.bk_whatsapp : "");
     }
   }
 
@@ -348,6 +356,34 @@ export default function Admin() {
     }
   }
 
+  async function saveSettings(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    setFeedback("");
+
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ bk_whatsapp: waNumber }),
+    }).catch(() => null);
+
+    setSaving(false);
+
+    if (!res || !res.ok) {
+      const data = await res?.json().catch(() => null);
+      setError(data?.error || "Gagal menyimpan pengaturan.");
+      return;
+    }
+
+    const data = await res.json();
+    setWaNumber(data.bk_whatsapp || "");
+    setFeedback("Nomor WhatsApp tujuan konseling berhasil disimpan.");
+  }
+
   const countKonseling = items.filter((x) => x.type === "Janji konseling").length;
   const countCurhat = items.filter(
     (x) => x.type === "Lapor cepat / curhat"
@@ -462,6 +498,19 @@ export default function Admin() {
               }}
             >
               Papan Informasi ({infos.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "pengaturan"}
+              className={`admin-tab${activeTab === "pengaturan" ? " active" : ""}`}
+              onClick={() => {
+                setActiveTab("pengaturan");
+                setFeedback("");
+                setError("");
+              }}
+            >
+              Pengaturan WA
             </button>
           </div>
 
@@ -970,6 +1019,51 @@ export default function Admin() {
                 )}
               </div>
             </div>
+          )}
+          {/* TAB 4: PENGATURAN WHATSAPP */}
+          {activeTab === "pengaturan" && (
+            <form className="sibk-form" onSubmit={saveSettings}>
+              <h2 style={{ marginTop: 0, marginBottom: 10, fontSize: 20 }}>
+                Nomor WhatsApp Tujuan Konseling
+              </h2>
+              <p className="hint" style={{ marginTop: 0, marginBottom: 16 }}>
+                Nomor ini dipakai saat siswa mengirim formulir Janji Konseling
+                atau Lapor Cepat via WhatsApp. Perubahan berlaku langsung tanpa
+                perlu deploy ulang.
+              </p>
+
+              <div className="field">
+                <label htmlFor="set-wa">Nomor WhatsApp Guru BK</label>
+                <input
+                  id="set-wa"
+                  type="tel"
+                  value={waNumber}
+                  onChange={(e) => setWaNumber(e.target.value)}
+                  placeholder="Contoh: 081234567890 atau 6281234567890"
+                  maxLength={25}
+                />
+                <p className="hint" style={{ marginTop: 6 }}>
+                  Format awalan <code>08...</code> otomatis diubah menjadi{" "}
+                  <code>628...</code> saat disimpan.
+                </p>
+              </div>
+
+              <div className="admin-toolbar" style={{ marginBottom: 0 }}>
+                <button className="btn" type="submit" disabled={saving}>
+                  {saving ? "Menyimpan..." : "Simpan Nomor WA"}
+                </button>
+                {waNumber.replace(/\D/g, "") && (
+                  <a
+                    className="btn ghost"
+                    href={`https://wa.me/${waNumber.replace(/\D/g, "").replace(/^0/, "62")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Tes Buka WhatsApp ↗
+                  </a>
+                )}
+              </div>
+            </form>
           )}
         </>
       )}

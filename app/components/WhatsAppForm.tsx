@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  return digits;
+}
 
 export default function WhatsAppForm({
   kind,
@@ -10,6 +16,24 @@ export default function WhatsAppForm({
   const [status, setStatus] = useState("");
   const [isError, setIsError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [waNumber, setWaNumber] = useState(
+    normalizePhone(process.env.NEXT_PUBLIC_BK_WHATSAPP || "")
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/settings", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (active && typeof data?.bk_whatsapp === "string" && data.bk_whatsapp) {
+          setWaNumber(normalizePhone(data.bk_whatsapp));
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,7 +66,7 @@ export default function WhatsAppForm({
       return;
     }
 
-    const phone = process.env.NEXT_PUBLIC_BK_WHATSAPP?.replace(/\D/g, "");
+    const phone = normalizePhone(waNumber);
     if (!phone) {
       setStatus("Kiriman tersimpan. Nomor WhatsApp guru BK belum disetel.");
       form.reset();
