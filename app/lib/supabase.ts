@@ -42,7 +42,15 @@ export async function verifyAdmin(request: Request) {
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
 
-  return user?.email?.toLowerCase() === admin.toLowerCase() ? cfg : null;
+  const allowed = admin
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  return typeof user?.email === "string" &&
+    allowed.includes(user.email.toLowerCase())
+    ? cfg
+    : null;
 }
 
 export function extractYouTubeId(input: string): string | null {
