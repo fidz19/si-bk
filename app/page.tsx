@@ -1,69 +1,96 @@
-import Image from "next/image";
+import Link from "next/link";
+
+const bidangLayanan = [
+  {
+    emoji: "📚",
+    title: "Bidang Belajar",
+    desc: "Membantu peserta didik membangun kebiasaan belajar, mengatur waktu, memahami pelajaran, dan mengatasi kesulitan belajar.",
+  },
+  {
+    emoji: "🧭",
+    title: "Bidang Karier",
+    desc: "Membantu mengenali minat dan kemampuan, memahami pilihan pendidikan lanjutan, serta merencanakan masa depan.",
+  },
+  {
+    emoji: "🌱",
+    title: "Bidang Pribadi",
+    desc: "Membantu mengenali diri, mengembangkan rasa percaya diri, mengelola emosi, dan membangun kebiasaan positif.",
+  },
+  {
+    emoji: "🤝",
+    title: "Bidang Sosial",
+    desc: "Membantu menjalin pertemanan sehat, berkomunikasi dengan baik, menghargai perbedaan, dan menyelesaikan konflik.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <section className="hero">
+        <div>
+          <div className="eyebrow">Teman untuk bertumbuh dan berkembang</div>
+          <h1>Selamat Datang di SIBK</h1>
+          <p>
+            SIBK (Sistem Informasi Bimbingan dan Konseling) merupakan media
+            informasi dan layanan BK yang membantu peserta didik mengenal
+            layanan konseling, menemukan informasi yang bermanfaat, serta
+            menyampaikan kebutuhan dan aspirasi.
           </p>
+          <div className="hero-actions">
+            <Link className="btn light" href="/profil-rumah-bk">
+              Kenali Rumah BK →
+            </Link>
+            <Link className="btn ghost" href="/ruang-curhat">
+              Ruang Curhat ↗
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="hero-logo">
+          <img
+            alt="Logo Sistem Informasi BK"
+            src="/images/logo-sibk.png"
+          />
         </div>
-      </main>
-    </div>
+      </section>
+
+      <div className="head">
+        <h2>Apa Itu Konseling?</h2>
+        <p>Kenali pendampingan yang dapat membantu peserta didik.</p>
+      </div>
+      <div className="card">
+        <p>
+          Konseling adalah proses bantuan melalui percakapan antara konselor dan
+          konseli (peserta didik) untuk memahami keadaan diri, membicarakan
+          kesulitan, menemukan pilihan, dan merencanakan langkah yang baik.
+          Konseling dilakukan dengan sikap saling menghargai dan menjaga
+          kerahasiaan sesuai aturan serta batas keselamatan yang berlaku.
+        </p>
+      </div>
+
+      <div className="head">
+        <h2>Empat Bidang Layanan BK</h2>
+        <p>
+          Layanan diberikan sesuai kebutuhan dan tahap perkembangan peserta
+          didik.
+        </p>
+      </div>
+      <div className="grid">
+        {bidangLayanan.map((item) => (
+          <article className="card" key={item.title}>
+            <div className="emoji" aria-hidden="true">
+              {item.emoji}
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.desc}</p>
+          </article>
+        ))}
+      </div>
+
+      <div className="banner">
+        SIBK dapat diadaptasi untuk peserta didik SD, SMP, SMA, maupun SMK.
+        Bentuk layanan disesuaikan dengan usia, kebutuhan, dan kebijakan satuan
+        pendidikan.
+      </div>
+    </>
   );
 }
